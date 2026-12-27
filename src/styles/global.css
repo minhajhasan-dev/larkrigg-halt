@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #18231d;
+  --color-mist: #dfe7e4;
+  --color-frost: #f3f6f4;
+  --color-fell: #bccbc0;
+  --color-moss: #2f4a38;
+  --color-pine: #1e3226;
+  --color-plum: #4b2a40;
+  --color-dusk: #331c33;
+  --color-night: #111a33;
+  --color-signal: #c22e1c;
+  --color-amber: #f6bd72;
+
+  --font-display: 'Cabin Variable', 'Cabin fallback', sans-serif;
+  --font-body: 'Source Serif 4 Variable', 'Source fallback', serif;
+
+  /* Corners: controls, then the panels that hold them. */
+  --radius-control: 0.625rem;
+  --radius-panel: 1.125rem;
+
+  --text-small: 1rem;
+  --text-base: 1.125rem;
+  --text-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-title: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-display: clamp(2.4rem, 1.7rem + 3.2vw, 4.5rem);
+  --text-name: clamp(4rem, 1.2rem + 12.5vw, 9.5rem);
+}
+
+/* Fallback fonts shaped like the real ones, so nothing moves when they arrive. */
+@font-face { font-family: 'Cabin fallback'; src: local('Arial'); size-adjust: 94%; ascent-override: 103%; descent-override: 27%; line-gap-override: 0%; }
+@font-face { font-family: 'Source fallback'; src: local('Georgia'); size-adjust: 97%; ascent-override: 106%; descent-override: 34%; line-gap-override: 0%; }
+
+@view-transition { navigation: auto; }
+
+@layer base {
+  html { scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55; color: var(--color-ink); background: var(--color-mist); text-wrap: pretty; font-optical-sizing: auto; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.04; letter-spacing: -0.018em; text-wrap: balance; }
+  ::selection { background: var(--color-amber); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  button, summary, label:has(input) { cursor: pointer; }
+}
+
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+  .display { font-size: var(--text-display); font-stretch: 88%; }
+  .title { font-size: var(--text-title); font-stretch: 92%; }
+  .sans { font-family: var(--font-display); line-height: 1.35; }
+  .time { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* The enamel sign at the end of the platform. */
+  .nameboard { display: inline-block; font: 700 1.25rem/1 var(--font-display); color: var(--color-white); background: var(--color-moss); border: 2px solid var(--color-white); outline: 3px solid var(--color-moss); border-radius: 0.375rem; padding: 0.55rem 0.8rem 0.6rem; margin: 3px; text-decoration: none; }
+  .nameboard:focus-visible { outline-color: var(--color-signal); outline-offset: 0; }
+
+  /* A button shaped like a semaphore arm: red with a white band. It lifts when you're clear to go. */
+  .arm, .plain, .field { border-radius: var(--radius-control); }
+  .arm { position: relative; display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0.7rem 2.9rem 0.75rem 1.25rem; border: 0; font: 700 1.125rem/1.2 var(--font-display); color: var(--color-white); background: linear-gradient(var(--color-white) 0 0) right 1.1rem top 0 / 0.6rem 100% no-repeat var(--color-signal); text-decoration: none; transform-origin: 0 50%; transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s; }
+  .arm:hover { rotate: -3deg; background-color: #a82415; }
+  .arm:active { rotate: 0deg; }
+  .plain { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0.7rem 1.25rem 0.75rem; font: 700 1.125rem/1.2 var(--font-display); color: inherit; background: transparent; border: 2px solid currentColor; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+  .plain.solid { --glass: var(--color-frost); }
+  .plain:hover { background: var(--color-ink); color: var(--color-white); border-color: var(--color-ink); }
+  .on-dark .plain:hover { background: var(--color-white); color: var(--color-ink); border-color: var(--color-white); }
+  .nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; font: 700 1.0625rem/1 var(--font-display); text-decoration: none; }
+  .nav-link:hover, .nav-link[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+
+  .field { width: 100%; min-height: 3.25rem; padding: 0.6rem 0.8rem; font: 400 1.125rem/1.4 var(--font-body); color: var(--color-ink); background: var(--color-white); border: 2px solid var(--color-moss); accent-color: var(--color-moss); caret-color: var(--color-signal); }
+  .field:focus-visible { outline: 3px solid var(--color-moss); outline-offset: 2px; }
+  .field[aria-invalid='true'] { border-color: var(--color-signal); }
+  .label { display: block; margin-bottom: 0.3rem; font: 700 1.0625rem/1.3 var(--font-display); }
+  .wrong { margin-top: 0.35rem; font: 600 1rem/1.35 var(--font-display); color: #a82415; }
+  .wrong:empty { display: none; }
+
+  .skip { position: absolute; left: 1rem; top: -6rem; z-index: 50; padding: 0.8rem 1rem; color: var(--color-white); background: var(--color-ink); }
+  .skip:focus { top: 1rem; }
+}
+
+/*
+ * Frosted glass, for panels over the station. `--glass` is the colour mixed in.
+ * The mix is strong enough for the words to pass AA contrast over pure black or pure white, whatever drifts behind.
+ */
+.leaf, .panel, .plain.solid {
+  background: color-mix(in srgb, var(--glass) 66%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(var(--behind, 1.08));
+  backdrop-filter: blur(18px) saturate(1.5) brightness(var(--behind, 1.08));
+}
+.plain.solid:hover { background: var(--color-ink); }
+.leaf, .panel { border: 1px solid rgb(255 255 255 / var(--rim, 0.55)); border-radius: var(--radius-panel); box-shadow: 0 1.25rem 3rem -1rem rgb(17 26 51 / 0.35); }
+@media (prefers-reduced-transparency: reduce) {
+  .leaf, .panel, .plain.solid { background: var(--glass); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- The day: one picture that stays put while the hours scroll past ---------- */
+.day { position: relative; background: #cfd6d3; }
+.day-view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; }
+/* The clock has its own layer, so the hours' cards pass under it and never cover it. */
+.day-clock { position: sticky; top: 0; z-index: 3; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; pointer-events: none; }
+.day-clock .panel { pointer-events: auto; }
+.day-view .scene { position: absolute; inset: 0; }
+.day-view .still { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; }
+.day-view .still img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.day-view .still.on { opacity: 1; }
+.day-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s; }
+.day.live canvas { opacity: 1; }
+.hours { position: relative; margin-top: -100vh; margin-top: -100lvh; pointer-events: none; }
+.hours > li { display: flex; min-height: 170vh; padding: 0 1.25rem; }
+/* A link to an hour lands where its page is on screen and the clock has arrived. day.ts uses the same points. */
+.hours > li:not(:first-child) { scroll-margin-top: -72vh; }
+.hours > li:first-child { min-height: 135vh; }
+.hours > li:last-child:last-child { min-height: 150vh; scroll-margin-top: -58vh; }
+.hours :is(a, button, .leaf) { pointer-events: auto; }
+/* Each hour's page from the timetable. It rides at the foot of the screen for a while, then moves on. */
+.leaf { position: sticky; top: auto; bottom: 1.25rem; align-self: flex-end; width: 100%; max-width: 27rem; margin-top: 62vh; padding: 1.25rem 1.4rem 1.4rem; color: var(--leaf-ink); --glass: var(--leaf); }
+.leaf table { width: 100%; border-collapse: collapse; font-family: var(--font-display); line-height: 1.3; }
+.leaf :is(td, th) { padding: 0.5rem 0; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); vertical-align: top; text-align: left; font-weight: 500; }
+.leaf th { width: 5.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dial { transform-box: view-box; transform-origin: 24px 24px; }
+@media (min-width: 64rem) {
+  .hours > li { padding-inline: max(2.5rem, (100vw - 80rem) / 2); }
+  .hours > li:not(:first-child) { scroll-margin-top: -35vh; }
+  .hours > li:last-child:last-child { scroll-margin-top: -25vh; }
+  .leaf { bottom: auto; top: 50vh; translate: 0 -50%; align-self: flex-start; margin-top: 65vh; margin-bottom: 40vh; }
+}
+
+/* The five hours as stops on a line. */
+.line { position: absolute; }
+.line a { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; color: inherit; text-decoration: none; font: 700 1.0625rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.line a::after { content: ''; width: 0.95rem; height: 0.95rem; border: 3px solid currentColor; border-radius: 50%; transition: background-color 0.3s; }
+.line a[aria-current]::after { background: currentColor; }
+.panel { --glass: var(--color-frost); color: var(--color-ink); transition: background-color 0.6s, color 0.6s; }
+.day[data-hour='3'] .panel { --behind: 0.7; --rim: 0.18; --glass: var(--color-dusk); color: var(--color-white); }
+.day[data-hour='4'] .panel { --behind: 0.7; --rim: 0.18; --glass: var(--color-night); color: var(--color-white); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+  .arm:hover { rotate: none; }
+}

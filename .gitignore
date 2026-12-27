@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.firebase/
+.env
+.env.*
+!.env.example
+.DS_Store
+*-debug.log
+tools/render/out/
+.impeccable/review/

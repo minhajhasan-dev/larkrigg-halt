@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://larkrigg-halt.web.app/sitemap-index.xml

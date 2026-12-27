@@ -1,0 +1,50 @@
+---
+import { site } from '../config/site'
+import { rooms } from '../data/rooms'
+import Base from '../layouts/Base.astro'
+import { money } from '../lib/format'
+const most = rooms.reduce((n, r) => n + r.sleeps, 0)
+const settings = { name: site.name, timezone: site.timezone, locale: site.locale, longest: site.longestStay, whatsapp: site.whatsapp, rooms: rooms.map(({ slug, name, sleeps }) => ({ slug, name, sleeps })) }
+---
+<Base title="Ask about a stay" description="Send your dates to Larkrigg Halt. It’s a question, not a booking. This is a concept site, so nothing is sent or stored.">
+  <div class="wrap grid gap-x-20 gap-y-12 pt-10 pb-20 md:pt-16 md:pb-28 lg:grid-cols-[minmax(0,40rem)_1fr]">
+    <div>
+      <div data-asking>
+        <h1 class="display">Ask about a stay</h1>
+        <p class="mt-4 text-lead leading-snug">Tell us when, and who’s coming. It’s a question, not a booking.</p>
+        <p class="sans mt-5 rounded-control border-2 border-moss bg-frost px-4 py-3 font-medium">This is a concept site. Try the form freely: nothing you type is sent or stored.</p>
+        <noscript><p class="wrong">The form needs JavaScript to check your answers.</p></noscript>
+
+        <form class="mt-8 grid gap-x-5 gap-y-6 sm:grid-cols-2" method="dialog" novalidate data-form data-settings={JSON.stringify(settings)}>
+          <div><label class="label" for="arrive">Arriving</label><input class="field" id="arrive" name="arrive" type="date" required aria-describedby="arrive-wrong" /><p class="wrong" id="arrive-wrong"></p></div>
+          <div><label class="label" for="leave">Leaving</label><input class="field" id="leave" name="leave" type="date" required aria-describedby="leave-wrong" /><p class="wrong" id="leave-wrong"></p></div>
+          <div><label class="label" for="room">Room</label>
+            <select class="field" id="room" name="room" aria-describedby="room-wrong"><option value="">No preference</option>{rooms.map((r) => <option value={r.slug}>{r.name}, from {money(r.from)}</option>)}</select><p class="wrong" id="room-wrong"></p></div>
+          <div><label class="label" for="guests">Guests</label><input class="field" id="guests" name="guests" type="number" inputmode="numeric" min="1" max={most} value="2" required aria-describedby="guests-wrong" /><p class="wrong" id="guests-wrong"></p></div>
+          <div><label class="label" for="name">Your name</label><input class="field" id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="name-wrong" /><p class="wrong" id="name-wrong"></p></div>
+          <div><label class="label" for="email">Email, so we can reply</label><input class="field" id="email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="email-wrong" /><p class="wrong" id="email-wrong"></p></div>
+          <div class="sm:col-span-2"><label class="label" for="message">Anything we should know? Optional</label><textarea class="field" id="message" name="message" rows="4" maxlength="1000" aria-describedby="message-wrong"></textarea><p class="wrong" id="message-wrong"></p></div>
+          <div class="sm:col-span-2">
+            <p class="wrong mb-3" role="alert" data-summary></p>
+            <button class="arm">Ask about these dates</button>
+          </div>
+        </form>
+      </div>
+
+      <div hidden data-asked>
+        <h1 class="display" tabindex="-1" data-thanks></h1>
+        <p class="mt-4 text-lead leading-snug">This is what we’d have received.</p>
+        <dl class="sans mt-6" data-answers></dl>
+        <p class="sans mt-6 rounded-control border-2 border-moss bg-frost px-4 py-3 font-medium">Nothing was sent or stored, because the guesthouse is made up. On a real site this would reach the owner’s inbox, and you’d get a copy.</p>
+        <p class="mt-7"><button type="button" class="plain" data-again>Change something</button></p>
+      </div>
+    </div>
+
+    <aside class="on-dark self-start rounded-panel bg-moss p-6 text-white sm:p-8 lg:mt-24">
+      <h2 class="title">Rather use WhatsApp?</h2>
+      <p class="mt-3">We’ll write the message from whatever you’ve filled in. You pick who it goes to, since we don’t have a real number.</p>
+      <p class="mt-5"><a class="plain" href="https://wa.me/" target="_blank" rel="noopener noreferrer" data-whatsapp>Open WhatsApp<span class="sr-only"> in a new tab</span></a></p>
+    </aside>
+  </div>
+</Base>
+<script>import '../scripts/enquire'</script>

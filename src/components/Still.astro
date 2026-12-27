@@ -1,0 +1,19 @@
+---
+/* One hour's picture, cropped for wide and tall screens. Only the first loads with the page; the script asks for the others. */
+import { getImage } from 'astro:assets'
+import type { Hour } from '../data/day'
+const { name, first = false } = Astro.props as { name: Hour['still']; first?: boolean }
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/renders/*.webp', { eager: true })
+const set = async (shape: 'wide' | 'tall', widths: number[]) => {
+  const src = files[`../assets/renders/${name}-${shape}.webp`].default
+  return (await getImage({ src, widths, format: 'avif', quality: shape === 'tall' ? 46 : 52 })).srcSet.attribute
+}
+const wide = await set('wide', [960, 1440, 1920, 2560]), tall = await set('tall', [480, 780, 1170])
+const key = (attr: string) => (first ? attr : `data-${attr}`)
+const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+---
+<picture class:list={['still', first && 'on']} aria-hidden="true">
+  <source media="(max-aspect-ratio: 9/10)" {...{ [key('srcset')]: tall }} sizes="100vw" type="image/avif" />
+  <source {...{ [key('srcset')]: wide }} sizes="100vw" type="image/avif" />
+  <img src={blank} alt="" width="2560" height="1440" decoding={first ? 'sync' : 'async'} fetchpriority={first ? 'high' : 'low'} />
+</picture>

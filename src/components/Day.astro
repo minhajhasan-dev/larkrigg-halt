@@ -1,0 +1,71 @@
+---
+import { site } from '../config/site'
+import { day } from '../data/day'
+import { clock } from '../lib/format'
+import Still from './Still.astro'
+
+const leaf = [
+  '', '--leaf: var(--color-frost); --leaf-ink: var(--color-ink)', '--leaf: var(--color-moss); --leaf-ink: var(--color-white); --behind: 0.7; --rim: 0.18',
+  '--leaf: var(--color-plum); --leaf-ink: var(--color-white); --behind: 0.7; --rim: 0.18', '--leaf: var(--color-night); --leaf-ink: var(--color-white); --behind: 0.7; --rim: 0.18',
+]
+const minutes = day.map(({ time }) => { const [h, m] = time.split(':').map(Number); return h * 60 + m })
+---
+<section class="day" data-hour="0" data-minutes={minutes.join()} data-name={site.name} data-twelve={site.hour12 ? '' : undefined} aria-label="A day at the station">
+  <div class="day-clock">
+    <!-- The clock, and the hours as stops on a line. -->
+    <div class="line right-3 bottom-auto top-[4.6rem] md:top-24 md:right-8 lg:top-1/2 lg:right-10 lg:-translate-y-1/2">
+      <div class="panel flex items-center gap-2 p-1.5 lg:flex-col lg:items-stretch lg:p-4">
+        <div class="flex items-center gap-2.5 lg:flex-col">
+          <svg viewBox="0 0 48 48" class="size-11 lg:size-24" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#fdfefd" stroke="#2f4a38" stroke-width="3.5" />
+            {Array.from({ length: 12 }, (_, i) => <path d={i % 3 ? 'M24 5.5v2.5' : 'M24 5.5v4.5'} stroke="#18231d" stroke-width={i % 3 ? 1.2 : 2.2} transform={`rotate(${i * 30} 24 24)`} />)}
+            <path class="dial" data-hand="hour" d="M24 27V14" stroke="#18231d" stroke-width="3.2" style={`transform: rotate(${minutes[0] / 2}deg)`} />
+            <path class="dial" data-hand="minute" d="M24 28V8.5" stroke="#c22e1c" stroke-width="2.2" style={`transform: rotate(${minutes[0] * 6}deg)`} />
+            <circle cx="24" cy="24" r="2.4" fill="#18231d" />
+          </svg>
+          <p class="time pr-2 text-xl lg:pr-0 lg:text-center lg:text-2xl" data-now>{clock(day[0].time)}</p>
+        </div>
+        <nav aria-label="Hours of the day" class="hidden lg:block">
+          <ol>
+            {day.map((d, i) => <li><a class="justify-end" href={`#${d.id}`} aria-current={i === 0 ? 'true' : undefined} aria-label={`${clock(d.time)}, ${i ? d.title.toLowerCase() : 'first light'}`}>{clock(d.time)}</a></li>)}
+          </ol>
+        </nav>
+        <button type="button" class="hidden size-11 shrink-0 items-center justify-center self-center" data-motion aria-label="Pause movement">
+          <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z" /><path class="go hidden" d="M7 4v16l13-8z" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="day-view">
+    <div class="scene" role="img" aria-label={day[0].alt} data-alts={JSON.stringify(day.map((d) => d.alt))}>
+      {day.map((d, i) => <Still name={d.still} first={i === 0} />)}
+    </div>
+  </div>
+
+  <ol class="hours">
+    <li id={day[0].id} data-stop>
+      <div class="mx-auto w-full max-w-[80rem] pt-[8.6rem] md:pt-24 lg:pt-20">
+        <h1 class="max-w-[9ch] text-name leading-[0.86] font-bold tracking-[-0.035em] [font-stretch:78%] lg:max-w-none">{day[0].title}</h1>
+        <p class="mt-5 max-w-[25rem] text-lead leading-snug lg:mt-8 lg:max-w-[31rem]">Four rooms in an old country station. The last train left in 1964. The quiet stayed on.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a class="arm" href="/enquire">Ask about a stay</a>
+          <a class="plain solid" href="/rooms">See the rooms</a>
+        </div>
+      </div>
+    </li>
+    {day.slice(1).map((d, i) => (
+      <li id={d.id} data-stop>
+        <article class="leaf" style={leaf[i + 1]}>
+          <p class="time text-[3.25rem] leading-none">{clock(d.time)}</p>
+          <h2 class="title mt-2">{d.title}</h2>
+          <p class="mt-2.5 mb-4">{d.text}</p>
+          <table>
+            <caption class="sr-only">{d.title}: times</caption>
+            <tbody>{d.rows.map(([t, what]) => <tr><th scope="row">{clock(t)}</th><td>{what}</td></tr>)}</tbody>
+          </table>
+        </article>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>import '../scripts/day'</script>

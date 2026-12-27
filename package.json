@@ -1,0 +1,33 @@
+{
+  "name": "larkrigg-halt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "render": "node tools/render/render.mjs",
+    "deploy": "npm test && npm run build && npx -y firebase-tools@16 deploy --only hosting",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/cabin": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "7.4.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

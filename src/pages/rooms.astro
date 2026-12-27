@@ -1,0 +1,39 @@
+---
+import { Picture } from 'astro:assets'
+import { site } from '../config/site'
+import { rooms } from '../data/rooms'
+import Base from '../layouts/Base.astro'
+import { money } from '../lib/format'
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/renders/*.webp', { eager: true })
+const look = ['bg-moss text-white on-dark', 'bg-fell', 'bg-plum text-white on-dark', 'bg-frost']
+const metres = new Intl.NumberFormat(site.locale, { style: 'unit', unit: 'meter' })
+---
+<Base title="Rooms" description="Four rooms at Larkrigg Halt: a signal box, an attic, a booking office and a railway carriage. Prices, beds, bathrooms and how many steps.">
+  <div class="wrap pt-10 pb-14 md:pt-16 md:pb-20">
+    <h1 class="display">Rooms</h1>
+    <p class="mt-4 max-w-[38rem] text-lead leading-snug">Prices are for the room, per night, with breakfast for everyone in it. We’ve listed the steps and the quirks too, so nothing surprises you at the door.</p>
+    <ul class="sans mt-7 flex flex-wrap gap-x-7 gap-y-1">
+      {rooms.map((r) => <li><a class="nav-link underline!" href={`#${r.slug}`}>{r.name}</a></li>)}
+    </ul>
+  </div>
+  {rooms.map((r, i) => (
+    <section id={r.slug} class:list={[look[i], 'scroll-mt-0']} aria-labelledby={`${r.slug}-title`}>
+      <div class="grid items-stretch lg:grid-cols-2">
+        <Picture src={files[`../assets/renders/${r.slug}.webp`].default} alt={r.imageAlt} widths={[480, 780, 1170, 1560, 2000]} sizes="(min-width: 64rem) 50vw, 100vw" formats={['avif', 'webp']} quality={60}
+          loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} pictureAttributes={{ class: i % 2 ? 'lg:order-2' : '' }} class="aspect-[4/3] h-full w-full object-cover" />
+        <div class="flex flex-col justify-center px-5 py-12 sm:px-10 lg:px-[clamp(2.5rem,5vw,5.5rem)] lg:py-16">
+          <h2 id={`${r.slug}-title`} class="display text-[clamp(2.2rem,1.5rem+2.4vw,3.6rem)]!">{r.name}</h2>
+          <p class="mt-4 max-w-[34rem]">{r.about}</p>
+          <dl class="sans mt-6 max-w-[34rem]">
+            {[['Sleeps', String(r.sleeps)], ['Bed', r.bed], ['Bathroom', r.bath], ['Size', `${metres.format(r.size).replace(/\s?m$/, '')} m²`], ['From', `${money(r.from)} a night`]].map(([k, v]) => (
+              <div class="flex gap-4 border-t border-current/35 py-2.5"><dt class="w-28 shrink-0 font-bold">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+          <p class="mt-3 max-w-[34rem] border-t border-current/35 pt-4"><strong class="sans">Before you choose it:</strong> {r.good}</p>
+          <p class="mt-7"><a class="arm" href={`/enquire?room=${r.slug}`}>Ask about this room</a></p>
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,63 @@
+---
+import { guide, kinds, type Kind } from '../data/guide'
+import Base from '../layouts/Base.astro'
+import { distance } from '../lib/format'
+const colour: Record<Kind, string> = { walk: 'var(--color-moss)', food: 'var(--color-plum)', rain: '#35588c' }
+---
+<Base title="Local guide" description="Walks, food and rainy-day places near Larkrigg Halt, sorted from nearest to furthest.">
+  <div class="wrap pt-10 pb-20 md:pt-16 md:pb-28">
+    <h1 class="display">Local guide</h1>
+    <p class="mt-4 max-w-[38rem] text-lead leading-snug">Every place we’d send a friend, nearest first. They’re made up, like the guesthouse, but yours would be real.</p>
+
+    <form class="mt-8 hidden" data-filter>
+      <fieldset class="flex flex-wrap gap-2">
+        <legend class="sr-only">Show</legend>
+        {[['', 'Everything'], ...Object.entries(kinds)].map(([value, label], i) => (
+          <label class="pick sans"><input type="radio" name="kind" value={value} checked={i === 0} class="sr-only" />{value && <span class="key" style={`background:${colour[value as Kind]}`} aria-hidden="true"></span>}{label}</label>
+        ))}
+      </fieldset>
+      <p class="sr-only" role="status" data-count></p>
+    </form>
+
+    <ol class="line-list mt-10">
+      {guide.map((p) => (
+        <li data-kind={p.kind} style={`--c:${colour[p.kind]}`}>
+          <p class="time far">{distance(p.miles)}</p>
+          <div>
+            <h2 class="title">{p.name}</h2>
+            <p class="sans mt-1.5 font-bold">{kinds[p.kind]}. <span class="font-medium">{p.how}</span></p>
+            <p class="mt-2 max-w-[38rem]">{p.text}</p>
+            {p.tip && <p class="mt-1 max-w-[38rem] italic">{p.tip}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .pick { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.9rem; padding: 0.4rem 1rem; font-weight: 700; border: 2px solid var(--color-ink); border-radius: var(--radius-control); }
+  .pick:has(:checked) { color: var(--color-white); background: var(--color-ink); }
+  .pick:has(:focus-visible) { outline: 3px solid var(--color-moss); outline-offset: 3px; }
+  .key { width: 0.9rem; height: 0.9rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-white); }
+  /* The old line again, with a stop for each place. */
+  .line-list li { position: relative; padding: 0 0 2.75rem 2.75rem; }
+  .line-list li::before { content: ''; position: absolute; left: 0.55rem; top: 0.9rem; bottom: -0.9rem; width: 0.4rem; background: var(--color-moss); }
+  .line-list li:not(:has(~ li:not([hidden])))::before { display: none; }
+  .line-list li::after { content: ''; position: absolute; left: 0; top: 0.35rem; width: 1.5rem; height: 1.5rem; border: 0.34rem solid var(--c); border-radius: 50%; background: var(--color-white); }
+  .far { font-size: 1.1875rem; line-height: 2.1rem; }
+  @media (min-width: 48rem) {
+    .line-list li { display: grid; grid-template-columns: 1fr; padding-left: 15rem; }
+    .line-list li::before { left: 10.55rem; }
+    .line-list li::after { left: 10rem; }
+    .far { position: absolute; left: 0; width: 9rem; text-align: right; }
+  }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filter]')!, places = [...document.querySelectorAll<HTMLElement>('.line-list li')]
+  form.classList.remove('hidden')
+  form.addEventListener('change', () => {
+    const kind = new FormData(form).get('kind')
+    places.forEach((p) => { p.hidden = !!kind && p.dataset.kind !== kind })
+    form.querySelector('[data-count]')!.textContent = `${places.filter((p) => !p.hidden).length} places shown`
+  })
+</script>

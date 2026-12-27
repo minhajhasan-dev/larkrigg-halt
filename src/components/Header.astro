@@ -1,0 +1,14 @@
+---
+import { site } from '../config/site'
+const { over } = Astro.props
+const here = Astro.url.pathname.replace(/\.html$/, '')
+const links = [['/rooms', 'Rooms'], ['/guide', 'Local guide'], ['/enquire', 'Enquire']]
+---
+<header class:list={['z-20 w-full', over && 'absolute top-0 left-0']}>
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4 md:py-6">
+    {over ? <span class="hidden md:block"></span> : <a href="/" class="nameboard">{site.name}</a>}
+    <nav aria-label="Main" class="flex gap-x-5 md:gap-x-8">
+      {links.map(([to, label]) => <a href={to} class="nav-link" aria-current={here === to ? 'page' : undefined}>{label}</a>)}
+    </nav>
+  </div>
+</header>

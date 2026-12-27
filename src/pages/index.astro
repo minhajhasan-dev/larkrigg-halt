@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets'
+import elevation from '../assets/renders/elevation.webp'
+import walk from '../assets/renders/walk-wide.webp'
+import Day from '../components/Day.astro'
+import StripMap from '../components/StripMap.astro'
+import { site } from '../config/site'
+import { guide } from '../data/guide'
+import { rooms } from '../data/rooms'
+import Base from '../layouts/Base.astro'
+import { clock, distance, money } from '../lib/format'
+
+const know = [
+  ['Arriving and leaving', `Rooms are ready from ${clock(site.checkIn)}. Leave by ${clock(site.checkOut)}, or leave your bags and walk.`],
+  ['Breakfast', 'Included for everyone. Tell us what you don’t eat and we’ll cook around it.'],
+  ['Getting about inside', 'The Booking Office is step-free from car park to shower. The other three have steps, and each room says how many.'],
+  ['Dogs', 'Welcome in the Carriage and the Signal Box. There are sheep on both sides of the fence, so bring a lead.'],
+  ['Children', 'Welcome at any age. The line is closed, the platform edge isn’t fenced, and small ones need a hand to hold.'],
+  ['Phone and wifi', 'The wifi is good in every room. Phone signal is one bar, at the end of the platform, if you face west.'],
+]
+const near = guide.filter((p) => ['Larkrigg Viaduct', 'The Drovers, Thornby Bridge', 'Weaver’s Mill'].includes(p.name))
+---
+<Base over themeColour="#a9bcc6">
+  <Day />
+
+  <!-- The four rooms, standing where they stand. -->
+  <section class="on-dark overflow-clip bg-dusk text-white" aria-labelledby="rooms-title">
+    <div class="wrap pt-20 md:pt-28">
+      <h2 id="rooms-title" class="display max-w-[14ch]">Four places to sleep along one platform</h2>
+      <p class="mt-5 max-w-[36rem] text-lead leading-snug">Each room kept its old job’s name, and some of its furniture.</p>
+    </div>
+    <div class="mx-auto mt-10 hidden max-w-[96rem] md:block" aria-hidden="true">
+      <Picture src={elevation} alt="" widths={[900, 1400, 2000, 3400]} sizes="(min-width: 96rem) 96rem, 100vw" formats={['avif', 'webp']} quality={62} class="w-full" />
+    </div>
+    <ul class="mx-auto mt-10 max-w-[96rem] md:mt-0 md:grid md:grid-cols-[23fr_24fr_19fr_34fr] md:border-t-2 md:border-white/80">
+      {rooms.map((r) => (
+        <li class="border-t border-white/40 md:border-t-0 md:border-l md:first:border-l-0">
+          <a href={`/rooms#${r.slug}`} class="group block h-full px-5 pt-5 pb-8 no-underline focus-visible:-outline-offset-4 md:pb-16 lg:px-7">
+            <Picture src={elevation} alt="" widths={[900, 1400, 2000]} sizes="250vw" formats={['avif', 'webp']} quality={55} class="mb-4 h-44 w-full object-cover md:hidden" style={`object-position: ${r.at < 20 ? 0 : r.at > 80 ? 100 : (r.at - 50) * 1.45 + 50}% 100%`} loading="lazy" />
+            <h3 class="title underline decoration-transparent decoration-2 underline-offset-[0.15em] transition-colors group-hover:decoration-white">{r.name}</h3>
+            <p class="mt-2">{r.short}</p>
+            <p class="sans mt-3 font-bold">Sleeps {r.sleeps}, from {money(r.from)} a night</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bg-frost" aria-labelledby="know-title">
+    <div class="wrap grid gap-x-16 gap-y-10 py-20 md:py-28 lg:grid-cols-[1fr_1.7fr]">
+      <h2 id="know-title" class="display">Good to know before you book</h2>
+      <dl>
+        {know.map(([what, text]) => (
+          <div class="grid gap-x-8 gap-y-1 border-t border-ink/30 py-5 sm:grid-cols-[12rem_1fr]">
+            <dt class="sans text-[1.1875rem] font-bold">{what}</dt>
+            <dd class="max-w-[36rem]">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="on-dark relative bg-moss text-white" aria-labelledby="out-title">
+    <Picture src={walk} alt="The old line running past the signal box towards an eight-arch stone viaduct" widths={[780, 1280, 1920, 2560]} sizes="100vw" formats={['avif', 'webp']} quality={55} class="h-[62vw] max-h-[44rem] min-h-80 w-full object-cover object-[35%_60%]" />
+    <div class="wrap grid gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-[1fr_1.7fr]">
+      <div>
+        <h2 id="out-title" class="display">Out along the line</h2>
+        <a class="plain mt-7" href="/guide">Open the local guide</a>
+      </div>
+      <ul>
+        {near.map((p) => (
+          <li class="grid gap-x-8 gap-y-1 border-t border-white/45 py-5 sm:grid-cols-[7.5rem_1fr]">
+            <p class="time text-[1.1875rem]">{distance(p.miles)}</p>
+            <div><h3 class="text-[1.375rem]">{p.name}</h3><p class="mt-1 max-w-[34rem]">{p.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-fell" aria-labelledby="here-title">
+    <div class="wrap py-20 md:py-28">
+      <h2 id="here-title" class="display max-w-[16ch]">Getting to a station with no trains</h2>
+      <StripMap />
+    </div>
+  </section>
+
+  <section class="on-dark bg-night text-white">
+    <div class="wrap flex flex-col items-start gap-8 py-20 md:flex-row md:items-end md:justify-between md:py-28">
+      <div>
+        <h2 class="display max-w-[13ch]">When would you like to come?</h2>
+        <p class="mt-5 max-w-[34rem] text-lead leading-snug">Send us your dates. It’s a question, not a booking, and nothing is charged.</p>
+      </div>
+      <a class="arm shrink-0" href="/enquire">Ask about a stay</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,15 @@
+---
+import { site } from '../config/site'
+---
+<footer class="on-dark bg-pine text-white">
+  <div class="wrap flex flex-col gap-8 py-12 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-[34rem]">
+      <p class="nameboard mb-5">{site.name}</p>
+      <p>This is a concept website. The guesthouse, its rooms and the places nearby are made up, and you can’t really stay here. Every picture was drawn in 3D for this site.</p>
+    </div>
+    <div class="sans flex flex-wrap items-center gap-x-6 md:justify-end">
+      <a class="inline-flex min-h-11 items-center underline" href="/privacy">Privacy</a>
+      <span>Designed and built by <a class="inline-flex min-h-11 items-center underline" href={site.maker.url}>{site.maker.name}</a></span>
+    </div>
+  </div>
+</footer>

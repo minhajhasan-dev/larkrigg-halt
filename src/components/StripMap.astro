@@ -1,0 +1,33 @@
+---
+/* The way here, drawn like the route strip above a carriage door. */
+import { distance } from '../lib/format'
+const stops = [
+  { name: 'Milburn Junction', note: 'The nearest working station. Direct trains from the cities.', after: `${distance(6)} by taxi, or we’ll collect you`, open: true },
+  { name: 'Harrowdale', note: 'Last petrol, last cash machine, last supermarket.', after: `${distance(9)} by road`, open: false },
+  { name: 'Thornby Bridge', note: 'Turn left at the bridge, then follow the river.', after: `${distance(5)} by road, or ${distance(3)} on foot along the old line`, open: false },
+  { name: 'Larkrigg Halt', note: 'End of the line. Park behind the signal box.', after: '', open: true },
+]
+---
+<ol class="strip mt-12 lg:mt-20">
+  {stops.map((s, i) => (
+    <li class:list={['relative pb-9 pl-11 lg:pt-12 lg:pr-8 lg:pb-0 lg:pl-0', i === stops.length - 1 && 'pb-0']}>
+      <span class:list={['stop', s.open && 'big', i === stops.length - 1 && 'last']} aria-hidden="true"></span>
+      <h3 class="text-[1.375rem]">{s.name}</h3>
+      <p class="mt-1.5">{s.note}</p>
+      {s.after && <p class="sans mt-2 font-bold">Then {s.after}</p>}
+    </li>
+  ))}
+</ol>
+<style>
+  .strip li::before { content: ''; position: absolute; left: 0.7rem; top: 0.8rem; bottom: -0.8rem; width: 0.4rem; background: var(--color-moss); }
+  .strip li:last-child::before { display: none; }
+  .stop { position: absolute; z-index: 1; left: 0.3rem; top: 0.25rem; width: 1.2rem; height: 1.2rem; border: 0.28rem solid var(--color-moss); border-radius: 50%; background: var(--color-white); }
+  .big { left: 0.1rem; top: 0.1rem; width: 1.6rem; height: 1.6rem; }
+  .last { background: var(--color-moss); }
+  @media (min-width: 64rem) {
+    .strip { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .strip li::before { left: 0.5rem; right: -0.5rem; top: 0.6rem; bottom: auto; width: auto; height: 0.4rem; }
+    .stop { left: 0; top: 0.2rem; }
+    .big { left: 0; top: 0; }
+  }
+</style>
